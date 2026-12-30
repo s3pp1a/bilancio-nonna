@@ -1527,6 +1527,11 @@
     let pendingConfirmAction = null;
 
     /* ---------------- HELPERS ---------------- */
+    function fmtDate(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || "");
+    }
+
     function fmtEUR(value) {
       return new Intl.NumberFormat("it-IT", {
         style: "currency",
@@ -2207,7 +2212,7 @@
 
       document.getElementById("excDate").value = dateStr;
       document.getElementById("excCaregiver").value = caregiver;
-      document.getElementById("excModalTitle").textContent = `${caregiver} · ${WEEKDAYS_SHORT[dow]} ${dateStr}`;
+      document.getElementById("excModalTitle").textContent = `${caregiver} · ${WEEKDAYS_SHORT[dow]} ${fmtDate(dateStr)}`;
       document.getElementById("excModalSub").textContent = resolved.isException
         ? "Questo giorno ha già un'eccezione personalizzata."
         : "Valore attuale ereditato dall'orario standard settimanale.";
@@ -2255,7 +2260,7 @@
       saveState(state);
       closeExceptionModal();
       render();
-      showToast(`Eccezione salvata per ${caregiver} (${dateStr}).`);
+      showToast(`Eccezione salvata per ${caregiver} (${fmtDate(dateStr)}).`);
     }
 
     function clearDayException() {
@@ -2428,7 +2433,7 @@
         for (const entry of [day.enza, day.santina]) {
           if (!entry.isWorked && !entry.isException) continue;
           rows.push([
-            day.dateStr,
+            fmtDate(day.dateStr),
             entry.isException ? "ECCEZIONE" : "STANDARD",
             entry.caregiver,
             entry.kind,
@@ -2443,7 +2448,7 @@
 
       for (const e of [...m.expenses, ...fixedFor(state, ym).map(f => ({ ...f, date: `${ym}-01`, desc: (f.desc || "") + " (fissa)" }))]) {
         rows.push([
-          e.date, "SPESA", e.category, (e.desc || "").replace(/;/g, ","),
+          fmtDate(e.date), "SPESA", e.category, (e.desc || "").replace(/;/g, ","),
           "", "", "",
           (Number(e.amount) || 0).toFixed(2).replace(".", ","),
           ""
@@ -2559,7 +2564,7 @@
       document.getElementById("dashRecentTable").innerHTML = combined.length
         ? combined.map(item => `
             <tr>
-              <td class="nowrap">${escapeHtml(item.date)}</td>
+              <td class="nowrap">${escapeHtml(fmtDate(item.date))}</td>
               <td>${item.badge} <span class="muted" style="margin-left:4px;">${escapeHtml(item.label)}</span></td>
               <td class="right nowrap">${fmtEUR(item.amount)}</td>
             </tr>
@@ -2613,7 +2618,7 @@
             const tot = (h * r) + ex;
             return `
               <tr>
-                <td class="nowrap">${escapeHtml(s.date)}</td>
+                <td class="nowrap">${escapeHtml(fmtDate(s.date))}</td>
                 <td><span class="pill extra">${escapeHtml(s.name || "Terza badante")}</span></td>
                 <td>${escapeHtml(s.notes || "—")}</td>
                 <td class="right nowrap">${fmtNum(h)}h</td>
@@ -2688,7 +2693,7 @@
       document.getElementById("expensesTableBody").innerHTML = filteredExpenses.length
         ? filteredExpenses.map(e => `
             <tr>
-              <td class="nowrap">${escapeHtml(e.date)}</td>
+              <td class="nowrap">${escapeHtml(fmtDate(e.date))}</td>
               <td><span class="pill expense">${escapeHtml(e.category)}</span></td>
               <td>${escapeHtml(e.desc)}${e.isFixed ? ' <span class="muted" style="font-size:0.75rem;">· fissa mensile</span>' : ""}</td>
               <td class="right nowrap"><strong>${fmtEUR(e.amount)}</strong></td>
@@ -2786,14 +2791,14 @@
       const extraCg = (m.extraCaregiverShifts || []).slice().sort((a, b) => a.date.localeCompare(b.date));
       const extraRows = extraCg.map(s => {
         const t = (Number(s.hours) || 0) * (Number(s.rate) || 0) + (Number(s.extra) || 0);
-        return `<tr><td>${escapeHtml(s.date)}</td><td>${escapeHtml(s.name || "Terza badante")}</td><td>${escapeHtml(s.notes || "")}</td><td class="r">${fmtEUR(t)}</td></tr>`;
+        return `<tr><td>${escapeHtml(fmtDate(s.date))}</td><td>${escapeHtml(s.name || "Terza badante")}</td><td>${escapeHtml(s.notes || "")}</td><td class="r">${fmtEUR(t)}</td></tr>`;
       }).join("");
       const exc = Object.entries(m.exceptions || {}).sort().map(([key, e]) => {
         const [date, cg] = key.split("|");
         return `<tr><td>${escapeHtml(date)}</td><td>${escapeHtml(cg)}</td><td>${escapeHtml(e.kind)}</td><td>${escapeHtml(e.notes || "")}</td></tr>`;
       }).join("");
       const exps = (m.expenses || []).slice().sort((a, b) => a.date.localeCompare(b.date)).map(e =>
-        `<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.desc)}</td><td class="r">${fmtEUR(e.amount)}</td></tr>`).join("");
+        `<tr><td>${escapeHtml(fmtDate(e.date))}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.desc)}</td><td class="r">${fmtEUR(e.amount)}</td></tr>`).join("");
       const fixed = fixedFor(state, ym).map(e =>
         `<tr><td>Ricorrente</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.desc)}</td><td class="r">${fmtEUR(e.amount)}</td></tr>`).join("");
       const empty = (cols, txt) => `<tr><td colspan="${cols}">${txt}</td></tr>`;
